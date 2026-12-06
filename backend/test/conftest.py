@@ -18,7 +18,7 @@ from app.models.choice import Choice
 from app.models.message import Message
 from app.models.question import Question
 from app.models.question_type import QuestionType
-from app.models.strategy import Strategy
+from app.models.strategy import Strategy, DecisionStep, DecisionOption
 from app.models.test import Test
 from app.models.test_run import TestRun
 from app.models.user import User
@@ -30,34 +30,69 @@ QUESTIONS = [
     (22, "industrial", "Little's Law", "Queuing", "Medium"),
 ]
 
-SCORING = {
-    "optimal_strategy": "C",
-    "optimal_points": 4,
-    "other_points": 2,
-    "decision_points": 1,
-    "max_decisions": 3,
-    "note_points": 1,
-    "max_notes": 3,
-    "max_points": 10,
-}
+TREE = [
+    ("A", "Transfer", 2, [("A1", "Small transfer", 2, []), ("A2", "Large transfer", 1, [("A2.1", "Split loads", 1, [])])]),
+    ("B", "Expedite", 1, []),
+    ("C", "Combine", 4, [("C1", "Transfer first", 3, []), ("C2", "Expedite first", 1, [])]),
+]
 
-STRATEGIES = [("A", "Transfer"), ("B", "Expedite"), ("C", "Combine")]
+STEP_OPTIONS = [
+    ("Wait", 0),
+    ("Act", 1),
+]
+
+# SCORING = {
+#     "optimal_strategy": "C",
+#     "optimal_points": 4,
+#     "other_points": 2,
+#     "decision_points": 1,
+#     "max_decisions": 3,
+#     "note_points": 1,
+#     "max_notes": 3,
+#     "max_points": 10,
+# }
+
+# STRATEGIES = [("A", "Transfer"), ("B", "Expedite"), ("C", "Combine")]
+
+def make_steps(option_key):
+    return [
+        DecisionStep(
+            step_number=n,
+            code=f"{option_key}-{n}",
+            question=f"{option_key} step {n}?",
+            options=[DecisionOption(label=label, points=points) for label, points in STEP_OPTIONS],
+        )
+        for n in (1, 2, 3)
+    ]
+
+def make_node(qid, key, name, points, children):
+    node = Strategy(
+        question_id=qid, option_key=key, name=name, description=f"{name} it",
+        expected_tradeoffs="Trade-offs", points=points,
+    )
+    node.children = [make_node(qid, *child) for child in children]
+    node.steps = [] if children else make_steps(key)
+    return node
+
+
 
 def make_question(qid, category, prompt, topic, difficulty, question_type):
     question = Question(
         question_id=qid,
         prompt=prompt,
-        context={"category": category, "topic": topic, "difficulty": difficulty, "title": "The Reno–Sacramento Stockout"},
+        category=category,
+        topic=topic,
+        difficulty=difficulty,
+        title=prompt,
+        kind="Case study",
+        brief="Placeholder brief.",
+        instructions="Placeholder instructions.",
+        artifact_notes="Artifact 1, Artifact 2",
         question_type=question_type,
-        scoring_criteria=SCORING,
+        scoring_criteria={"explanation": "C ranks highest."},
     )
-    question.strategies = [
-        Strategy(option_key=key, name=name, description=f"{name} it", expected_tradeoffs="Trade-offs")
-        for key, name in STRATEGIES
-    ]
-    question.artifacts = [
-        Artifact(type="snapshot", metadata_={"name": "Reno DC", "lines": ["On hand: 180"], "status": {"tone": "risk", "text": "Low"}})
-    ]
+    question.strategies = [make_node(qid, *top) for top in TREE]
+    question.artifacts = [Artifact(type="image", metadata_={"name": "Artifact 1", "placeholder": True})]
     return question
 
 
@@ -91,8 +126,8 @@ def question_type(db_session):
     qt = QuestionType(
         question_type_id=1,
         type_name="case-study",
-        input_format={"stages": [{"number": 1}, {"number": 2}, {"number": 3}]},
-        validation_rules={"strategy_required": False, "decision_count": 3, "max_notes_length": 5000},
+        input_format={"stages": [{"number": 1}, {"number": 2}, {"number": 3}, {"number": 4}]},
+        validation_rules={"strategy_required": False, "max_notes_length": 5000},
     )
     db_session.add(qt)
     db_session.commit()
@@ -113,10 +148,18 @@ def make_test(db_session, questions, slug, title, question_ids, creator=None):
     db_session.commit()
     return test
 
+def pick_options(question, option, labels, path=()):
+    node = question.decision_owner(option, list(path))
+    return [
+        next(o for o in step.options if o.label == label)
+        for step, label in zip(node.get_steps(), labels)
+    ]
+
 def make_choice(question, option=None, decisions=(), observations="", justification="", answer=""):
     choice = Choice(question_id=question.question_id, question=question)
     choice.select_option(option, question.find_strategy(option))
-    choice.set_decisions(list(decisions))
+    choice.set_path(list(path))
+    choice.set_decisions(pick_options(question, option, decisions, path) if decisions else [])
     choice.set_observations(observations)
     choice.set_justification(justification)
     choice.set_answer_text(answer)
@@ -127,10 +170,10 @@ def seeded(db_session, users, questions):
     shared = make_test(db_session, questions, "warehouse-supervisor", "Warehouse Supervisor", [10, 11, 15])
     mine = make_test(db_session, questions, "my-picks", "My Picks", [22, 10], creator=users["me"])
     theirs = make_test(db_session, questions, "their-picks", "Their Picks", [15], creator=users["other"])
-    run = TestRun.start_run(shared, candidate_name="Maya Thompson")
-    run.submit_answer(make_choice(questions[10], "A", ["x", "y", "z"], observations="Reno is short."))
-    run.submit_answer(make_choice(questions[11], "C", ["x", "y", "z"]))
-    run.submit_answer(make_choice(questions[15], "C", ["x", "y", "z"], justification="why", answer="how"))
+    run = TestRun.start_run(shared, candidate_name="Antoine-Henri Jomini")
+    run.submit_answer(make_choice(questions[10], "A", ["Act", "Act", "Act"], ["A1"], observations="Reno is short."))
+    run.submit_answer(make_choice(questions[11], "C", ["Act", "Act", "Act"], ["C1"]))
+    run.submit_answer(make_choice(questions[15], "C", ["Act", "Act", "Act"], ["C2"], justification="why", answer="how"))
     run.complete_run()
     run.start_time = None
     run.end_time = run.end_time
@@ -143,13 +186,10 @@ def seeded(db_session, users, questions):
 @pytest.fixture
 def client(db_session, users):
     previous = dict(app.dependency_overrides)
-
     def override_get_db():
         yield db_session
-
     def override_get_current_user():
         return users["me"]
-
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_get_current_user
     try:

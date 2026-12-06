@@ -17,6 +17,10 @@ def test_choice_create_defaults():
     assert choice.decisions == []
     assert choice.model_dump(by_alias=True)["questionId"] == 4
 
+def test_choice_create_parses_decision_picks():
+    choice = ChoiceCreate.model_validate({"questionId": 4, "decisions": [{"stepId": 7, "optionId": 70}]})
+    assert [(d.step_id, d.option_id) for d in choice.decisions] == [(7, 70)]
+
 def test_artifact_response_exposes_metadata():
     artifact = Artifact(artifact_id=1, question_id=2, type="snapshot", metadata_={"name": "Reno DC"})
     dumped = ArtifactResponse.model_validate(artifact).model_dump(by_alias=True)

@@ -13,7 +13,7 @@ def test_get_tests_lists_shared_and_own_only(client, seeded):
         "title": "Warehouse Supervisor",
         "description": "",
         "createdBy": None,
-        "author": "davedirect3",
+        "author": "Jomini Library",
         "questionIds": [10, 11, 15],
     }
     mine = next(t for t in body if t["testId"] == "my-picks")

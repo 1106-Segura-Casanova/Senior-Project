@@ -90,10 +90,21 @@ def post_test_run(
             continue
         choice = Choice(question_id=question.question_id, question=question)
         choice.select_option(submitted.selected_option, question.find_strategy(submitted.selected_option))
+        choice.set_path(submitted.path)
         choice.set_observations(submitted.observations_text)
         choice.set_justification(submitted.justification_text)
+        choice.set_implementation(submitted.implementation_text)
         choice.set_answer_text(submitted.answer_text)
-        choice.set_decisions(submitted.decisions)
+        _, errors = question.resolve_path(submitted.selected_option, choice.path)
+        options, decision_errors = question.resolve_decisions(
+            submitted.selected_option,
+            [(pick.step_id, pick.option_id) for pick in submitted.decisions],
+            choice.path,
+        )
+        errors += decision_errors if not errors else []
+        if errors:
+            raise HTTPException(status_code=422, detail={"questionId": question.question_id, "errors": errors})
+        choice.set_decisions(options)
         run.submit_answer(choice)
     run.complete_run()
     db.add(run)

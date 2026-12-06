@@ -2,7 +2,7 @@
 
 from app.models.artifact import Artifact
 from app.models.choice import Choice
-from app.models.question import Question
+from app.models.question import Question, grade_for
 from app.models.question_type import QuestionType
 from app.models.strategy import Strategy, DecisionStep, DecisionOption
 

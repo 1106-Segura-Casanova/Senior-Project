@@ -5,12 +5,18 @@ from pydantic import Field
 from app.schemas.base_schema import CamelModel
 from app.schemas.question_schema import QuestionResponse
 
+class DecisionPick(CamelModel):
+    step_id: int
+    option_id: int
+
 class ChoiceCreate(CamelModel):
     question_id: int
     selected_option: str | None = None
+    path: list[str] = Field(default_factory=list)
     observations_text: str = ""     # Stage 1 notes
     justification_text: str = ""    # Stage 2 notes
-    answer_text: str = ""           # Stage 3 notes
+    implementation_text: str = ""   # Stage 3 notes
+    answer_text: str = ""           # Stage 4 notes
     decisions: list[str] = Field(default_factory=list)
 
 class ChoiceResponse(CamelModel):
@@ -18,8 +24,10 @@ class ChoiceResponse(CamelModel):
     question_id: int
     strategy_id: int | None = None
     selected_option: str | None = None
+    path: list[str] = Field(default_factory=list)
     observations_text: str = ""
     justification_text: str = ""
+    implementation_text: str = ""
     answer_text: str = ""
     decisions: list[str] = Field(default_factory=list)
 
@@ -53,10 +61,18 @@ class CategoryScore(CamelModel):
     questions: int
     pct: int
 
+class StageScore(CamelModel):
+    stage: int
+    score: float
+    grade: str
+    points: int
+    decisions: int
+
 class QuestionScore(CamelModel):
     question: QuestionResponse
     score: int
     max: int
+    stages: list[ScoreStage] = Field(default_factory=list)
 
 class TestRunReport(CamelModel):
     run_id: int
@@ -71,6 +87,7 @@ class TestRunReport(CamelModel):
     max_score: int
     pct: int
     level: str
+    grade: str
     grader: str
     categories: list[CategoryScore]
     question_scores: list[QuestionScore]

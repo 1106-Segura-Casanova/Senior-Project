@@ -1,4 +1,5 @@
 # Purpose: Define the table for strategies (Represents a  overall approach and its trade-offs)
+from sqlalchemy import String, Integer, Text, ForeignKey, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.connection import Base
 

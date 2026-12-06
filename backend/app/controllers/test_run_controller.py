@@ -29,8 +29,6 @@ def get_test_run(
         .filter(TestRun.run_id == run_id, visible_to(current_user))
         .first()
     )
-
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
-
     return build_report(run)

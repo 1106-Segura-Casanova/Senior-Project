@@ -34,7 +34,6 @@ class Artifact(Base):
         return self.metadata_ or {}
 
     def get_content(self) -> dict:
-        """What the frontend renders: inline metadata plus the file location, if any."""
         content = dict(self.get_metadata())
         if self.file_location:
             content["file_location"] = self.file_location

@@ -27,9 +27,6 @@ except ValueError:
     )
 
 def verify_firebase_token(id_token: str) -> dict:
-    """
-    Verify a Firebase ID token and return its decoded claims.
-    """
     decoded_token = auth.verify_id_token(
         id_token,
         app=firebase_app

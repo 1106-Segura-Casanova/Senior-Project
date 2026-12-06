@@ -1,5 +1,6 @@
-# Purpose:  the score report the frontend renders final score, level, per-topic categories, per-question scores, choices.
+# Purpose: shape a completed TestRun into the score report
 
+from app.models.question import grade_for
 from app.models.test_run import TestRun
 
 
@@ -42,7 +43,9 @@ def build_report(run: TestRun) -> dict:
     by_topic: dict[str, dict] = {}
 
     for question, entry in zip(questions, scores):
-        question_scores.append({"question": question, "score": entry["score"], "max": entry["max"]})
+        question_scores.append(
+            {"question": question, "score": entry["score"], "max": entry["max"], "stages": entry["stages"]}
+        )
 
         topic = by_topic.setdefault(
             question.topic,
@@ -74,6 +77,7 @@ def build_report(run: TestRun) -> dict:
         "max_score": max_score,
         "pct": pct,
         "level": level_for(pct),
+        "grade": grade_for(pct / 100)[0],
         "grader": test.author,
         "categories": categories,
         "question_scores": question_scores,

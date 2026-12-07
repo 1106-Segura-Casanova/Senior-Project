@@ -86,3 +86,69 @@ export async function getCurrentProfile(token) {
 
     return await response.json();
 }
+
+// new stuff
+// helper func to handle sending http requests (so we don't have to rewrite it every time)
+async function request(path, token, { method = "GET", body, fallback } = {}) {
+    const response = await fetch(`${API_URL}${path}`, {
+        method,
+        headers: getAuthHeaders(token, body !== undefined),
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+    });
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const detail = typeof errorData.detail === "string" ? errorData.detail : "";
+        throw new Error(detail || fallback || `Request failed (${response.status})`);
+    }
+    return await response.json();
+}
+
+export async function getQuestions(token) {
+    const rows = await request("/api/questions/", token, { fallback: "Failed to retrieve questions" });
+    return rows.map(Question.fromApi);
+}
+
+export async function getTests(token) {
+    const rows = await request("/api/assessments/", token, { fallback: "Failed to retrieve assessments" });
+    return rows.map(Test.fromApi);
+}
+
+export async function getTest(testId, token) {
+    const row = await request(`/api/assessments/${encodeURIComponent(testId)}`, token, {
+        fallback: "Failed to retrieve assessment"
+    });
+    return Test.fromApi(row);
+}
+
+export async function createTest(test, token) {
+    const body = typeof test.toPayload === "function" ? test.toPayload() : test;
+    const row = await request("/api/assessments/", token, {
+        method: "POST",
+        body,
+        fallback: "Failed to create assessment"
+    });
+    return Test.fromApi(row);
+}
+
+export async function getTestRuns(testId, token) {
+    const rows = await request(`/api/assessments/${encodeURIComponent(testId)}/runs`, token, {
+        fallback: "Failed to retrieve runs"
+    });
+    return rows.map(TestRun.fromSummary);
+}
+
+export async function createTestRun(testId, payload, token) {
+    const row = await request(`/api/assessments/${encodeURIComponent(testId)}/runs`, token, {
+        method: "POST",
+        body: payload,
+        fallback: "Failed to submit run"
+    });
+    return TestRun.fromReport(row);
+}
+
+export async function getTestRun(runId, token) {
+    const row = await request(`/api/runs/${encodeURIComponent(runId)}`, token, {
+        fallback: "Failed to retrieve score report"
+    });
+    return TestRun.fromReport(row);
+}

@@ -12,6 +12,7 @@ import {
 import {
     registerUser,
     loginUser,
+    logoutUser,
     subscribeToAuthChanges,
     getUserToken,
     updateDisplayName

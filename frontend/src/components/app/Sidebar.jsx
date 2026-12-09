@@ -48,7 +48,7 @@ export function LibrarySidebar({tests}){
                 {tests.map((test) => (
                     <li key={test.testId}>
                         <NavLink
-                            to={'/assessments/${test.testId}'}
+                            to={`/assessments/${test.testId}`}
                             className={({ isActive }) => (isActive ? "is-active" : undefined)}
                         >
                             {test.title}

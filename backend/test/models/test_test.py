@@ -5,7 +5,7 @@ from app.models.test import Test
 from app.models.user import User
 
 def q(qid):
-    return Question(question_id=qid, prompt=f"Q{qid}", context={}, scoring_criteria={})
+    return Question(question_id=qid, prompt=f"Q{qid}", scoring_criteria={})
 
 def test_add_remove_reorder_questions():
     test = Test(test_id="stock-controller", title="Stock Controller")
@@ -26,6 +26,6 @@ def test_add_remove_reorder_questions():
     assert [question.question_id for question in test.get_questions()] == [9, 1, 3]
 
 def test_author_falls_back_for_seeded_tests():
-    assert Test(test_id="a", title="A").author == "JominiLbrary"
+    assert Test(test_id="a", title="A").author == "Jomini Library"
     assert Test(test_id="b", title="B", creator=User(email="x@y.z", display_name="Jomini")).author == "Jomini"
     assert Test(test_id="c", title="C", creator=User(email="x@y.z")).author == "x"

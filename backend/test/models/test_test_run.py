@@ -10,7 +10,7 @@ from app.models.test_run import TestRun
 # CRITERIA = {"optimal_strategy": "C", "optimal_points": 4, "other_points": 2, "max_points": 10}
 
 def q(qid):
-    question = Question(question_id=qid, prompt=f"Q{qid}", "topic": "T")
+    question = Question(question_id=qid, prompt=f"Q{qid}", topic="T")
     question.strategies = [Strategy(option_key="A", name="Transfer", points=1), Strategy(option_key="C", name="Combine", points=4)]
     return question
 

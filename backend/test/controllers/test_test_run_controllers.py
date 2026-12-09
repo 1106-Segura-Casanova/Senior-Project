@@ -27,8 +27,8 @@ def test_get_runs_for_test(client, seeded):
 def test_get_runs_hidden_for_another_users_test(client, seeded):
     assert client.get("/api/assessments/their-picks/runs").status_code == 404
 
-def test_create_run_grades_choices(client, db_session, seeded, users):
-     response = client.post(
+def test_create_run_grades_choices(client, db_session, seeded, users, questions):
+    response = client.post(
         "/api/assessments/warehouse-supervisor/runs",
         json={
             "candidateName": "Antonine-Henri Jomini",
@@ -59,7 +59,7 @@ def test_create_run_grades_choices(client, db_session, seeded, users):
             ],
         },
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     body = response.json()
     assert body["testId"] == "warehouse-supervisor"
     assert body["testTitle"] == "Warehouse Supervisor"
@@ -70,7 +70,7 @@ def test_create_run_grades_choices(client, db_session, seeded, users):
     assert body["pct"] == 44
     assert body["level"] == "Beginning"
     assert body["grade"] == "F"
-    assert body["grader"] == "Antoine-Henri Jomin"
+    assert body["grader"] == "Jomini Library"
     assert body["durationSeconds"] >= 0
     assert [q["score"] for q in body["questionScores"]] == [15, 5, 0]
     assert [(s["stage"], s["grade"], s["points"]) for s in body["questionScores"][1]["stages"]] == [
@@ -117,7 +117,7 @@ def test_get_run_report(client, seeded):
     assert body["maxScore"] == 45
     assert body["pct"] == 82
     assert body["level"] == "Proficient"
-    assert body["grader"] == "Antoine-Henri Jomini"
+    assert body["grader"] == "Jomini Library"
     assert body["categories"] == [
         {"name": "Warehousing", "score": 26, "max": 30, "questions": 2, "pct": 87},
         {"name": "Transportation", "score": 11, "max": 15, "questions": 1, "pct": 73},

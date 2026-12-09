@@ -155,7 +155,7 @@ def pick_options(question, option, labels, path=()):
         for step, label in zip(node.get_steps(), labels)
     ]
 
-def make_choice(question, option=None, decisions=(), observations="", justification="", answer=""):
+def make_choice(question, option=None, decisions=(), observations="", justification="", answer="", path =()):
     choice = Choice(question_id=question.question_id, question=question)
     choice.select_option(option, question.find_strategy(option))
     choice.set_path(list(path))
@@ -171,9 +171,9 @@ def seeded(db_session, users, questions):
     mine = make_test(db_session, questions, "my-picks", "My Picks", [22, 10], creator=users["me"])
     theirs = make_test(db_session, questions, "their-picks", "Their Picks", [15], creator=users["other"])
     run = TestRun.start_run(shared, candidate_name="Antoine-Henri Jomini")
-    run.submit_answer(make_choice(questions[10], "A", ["Act", "Act", "Act"], ["A1"], observations="Reno is short."))
-    run.submit_answer(make_choice(questions[11], "C", ["Act", "Act", "Act"], ["C1"]))
-    run.submit_answer(make_choice(questions[15], "C", ["Act", "Act", "Act"], ["C2"], justification="why", answer="how"))
+    run.submit_answer(make_choice(questions[10], "A", ["Act", "Act", "Act"], observations="Reno is short.", path=["A1"])),
+    run.submit_answer(make_choice(questions[11], "C", ["Act", "Act", "Act"], path=["C1"])),
+    run.submit_answer(make_choice(questions[15], "C", ["Act", "Act", "Act"], path=["C2"])),
     run.complete_run()
     run.start_time = None
     run.end_time = run.end_time

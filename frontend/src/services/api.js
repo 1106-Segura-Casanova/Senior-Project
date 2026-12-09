@@ -1,5 +1,10 @@
 // Purpose: Handle communication between frontend and backend
 // rRecieved from Chatgpt
+
+import {Question} from "../models/Question";
+import {Test} from "../models/Test"
+import {TestRun} from "../models/TestRun"
+
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 function getAuthHeaders(token, includeContentType = false) {

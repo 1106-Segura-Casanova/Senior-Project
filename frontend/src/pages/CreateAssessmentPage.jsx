@@ -27,10 +27,10 @@ export default function CreateAssessmentPage(){
         [getQuestion]
     )
     function removeQuestion(id){
-        setDraft((current) => current.removeQuestion(question));
+        setDraft((current) => current.removeQuestion(id));
     }
 
-    function handDragOver(event) {
+    function handleDragOver(event) {
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy"; // we wanna put a copy of hte question into a test
         if(!isOver) setIsOver(true);
@@ -49,7 +49,7 @@ export default function CreateAssessmentPage(){
         setError("");
         try{
             const created = await addTest(draft);
-            assessmentPage.navigateTo(navigate, {assessmentID: created.testID});
+            assessmentPage.navigateTo(navigate, {assessmentId: created.testId});
         }
         catch(err){
             setError(err.message || "Could not save the assessment");

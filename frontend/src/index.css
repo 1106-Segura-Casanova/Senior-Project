@@ -1,6 +1,6 @@
 /* Purpose: global/shared UI stylings */
 
-@import './styles/tokens.css';
+@import './styles/colors.css';
 
 *,
 *::before,

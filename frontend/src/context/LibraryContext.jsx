@@ -2,11 +2,11 @@
 
 import {
     createContext,
-    useCallBack,
     useContext,
     useEffect,
     useMemo,
-    useState
+    useState,
+    useCallback
 } from "react";
 
 import {
@@ -83,7 +83,7 @@ export function LibraryProvider({ children }){
     return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }
 
-export function useAuth(){
+export function useLibrary(){
     const ctx = useContext(LibraryContext);
     if(!ctx){
         throw new Error("useLibrary must be used inside <LibraryProvider>")

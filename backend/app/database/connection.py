@@ -9,12 +9,12 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-connect_args = {"check_same_thread": False} if {DATABASE_URL or ""}.startwith("sqlite") else {}
+connect_args = {"check_same_thread": False} if (DATABASE_URL or "").startswith("sqlite") else {}
 
 #SQLAlchemy Engine Creation API https://docs.sqlalchemy.org/en/20/core/engines.html
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True
+    pool_pre_ping=True,
     connect_args=connect_args
 )
 

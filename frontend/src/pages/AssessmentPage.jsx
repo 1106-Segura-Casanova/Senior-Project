@@ -47,7 +47,7 @@ function useRuns(testId){
         (async () => {
             try{
                 const token = await getToken();
-                const run = await getTestRuns(testId, token);
+                const runs = await getTestRuns(testId, token);
                 if(!cancelled) setState({forTestId: testId, runs, error: ""});
             }
             catch(err){
@@ -68,10 +68,10 @@ function useRuns(testId){
 
 export default function AssessmentPage(){
     const {assessmentId} = useParams();
-    const {tests, geTest, getQuestions, loading} = useLibrary();
+    const {tests, getTest, getQuestion, loading} = useLibrary();
     const navigate = useNavigate();
     const test = getTest(assessmentId);
-    const {runs, error: runError} = useRuns(test?.testId);
+    const {runs, error: runsError} = useRuns(test?.testId);
 
     if(loading){
         return(
@@ -84,7 +84,7 @@ export default function AssessmentPage(){
         return <Navigate to="/library" replace />
     }
 
-    const questions = test.getQuestions(getQuestions);
+    const questions = test.getQuestions(getQuestion);
     const groups = new Map();
     questions.forEach((q) => {
         if(!groups.has(q.category)) groups.set(q.category, []);

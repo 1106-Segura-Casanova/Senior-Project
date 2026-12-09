@@ -17,7 +17,7 @@ class ChoiceCreate(CamelModel):
     justification_text: str = ""    # Stage 2 notes
     implementation_text: str = ""   # Stage 3 notes
     answer_text: str = ""           # Stage 4 notes
-    decisions: list[str] = Field(default_factory=list)
+    decisions: list[DecisionPick] = Field(default_factory=list)
 
 class ChoiceResponse(CamelModel):
     choice_id: int
@@ -29,7 +29,7 @@ class ChoiceResponse(CamelModel):
     justification_text: str = ""
     implementation_text: str = ""
     answer_text: str = ""
-    decisions: list[str] = Field(default_factory=list)
+    decisions: list[DecisionPick] = Field(default_factory=list)
 
 class TestRunCreate(CamelModel):
     candidate_name: str | None = Field(default=None, max_length=150)
@@ -72,7 +72,7 @@ class QuestionScore(CamelModel):
     question: QuestionResponse
     score: int
     max: int
-    stages: list[ScoreStage] = Field(default_factory=list)
+    stages: list[StageScore] = Field(default_factory=list)
 
 class TestRunReport(CamelModel):
     run_id: int

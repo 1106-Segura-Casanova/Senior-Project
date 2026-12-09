@@ -153,7 +153,7 @@ export function SubStrategyRow({parent, selectedKey, onSelect, readOnly = false,
                         <button
                             key={child.optionKey}
                             type="button"
-                            className={'sub-strategy${selected ? " is-selected" : ""}'}
+                            className={`sub-strategy${selected ? " is-selected" : ""}`}
                             aria-pressed={selected}
                             disabled={readOnly}
                             onClick={() => onSelect?.(child.optionKey)}
